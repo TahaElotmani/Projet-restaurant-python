@@ -1,0 +1,668 @@
+\documentclass[12pt,a4paper]{report}
+
+% ==============================
+% 1. Packages
+% ==============================
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{geometry}
+\usepackage{setspace}
+
+\usepackage{graphicx} % permet d'insérer les images avec \includegraphics.
+\usepackage{float} % permet de forcer la position des images avec l'option [H].
+\usepackage{tikz} % pour dessiner le cadre de la page de garde
+\usepackage{array} % pour les tableaux
+% ==============================
+% 2. Mise en page
+% ==============================
+
+\geometry{
+    a4paper,
+    margin=2.5cm
+}
+
+\onehalfspacing
+\sloppy % évite que les mots en \texttt dépassent la marge
+
+% Couleur institutionnelle
+\definecolor{entaBlue}{RGB}{35,55,90}
+
+% ==============================
+% 3. Début du document
+% ==============================
+
+\begin{document}
+
+% Page de garde
+\begin{titlepage} % permet de créer une page de garde
+
+% Cadre autour de la page (dessiné avec tikz)
+\begin{tikzpicture}[remember picture, overlay]
+    \draw[entaBlue, line width=2pt]
+        ([xshift=1.3cm, yshift=-1.3cm]current page.north west)
+        rectangle
+        ([xshift=-1.3cm, yshift=1.3cm]current page.south east);
+    \draw[entaBlue, line width=0.6pt]
+        ([xshift=1.5cm, yshift=-1.5cm]current page.north west)
+        rectangle
+        ([xshift=-1.5cm, yshift=1.5cm]current page.south east);
+\end{tikzpicture}
+
+\begin{center}
+
+% Logo de l'établissement
+\includegraphics[width=9cm]{images/Logo_ENTAL.png}
+
+% Ligne horizontale
+\textcolor{blue} {\rule{0.9\textwidth}{0.5pt}}
+
+\vspace{1cm} % espace vertical
+
+{\Large \textbf{École Nationale des
+Technologies Avancées de Laâyoune}}
+
+\vspace{0.5cm}
+
+{\large Filière : Deux Années Préparatoires au Cycle Ingénieur}
+
+\vspace{2.5cm}
+
+{\Huge \textbf{Rapport de Projet}}
+
+\vspace{0.8cm}
+
+{\LARGE \textbf{Projet 8 : Restaurant Order\\[0.2cm] Management System}}
+
+\vspace{0.8cm}
+
+{\Large
+Module : \textbf{Algorithmique et Programmation Python}
+}
+
+\vspace{3cm}
+
+\begin{flushleft} % alignement à gauche
+
+\textbf{Réalisé par : Groupe 08}
+\vspace{0.5cm}
+\begin{itemize}
+    \item Med Taha El Otmani Dehbi
+    \vspace{0.5cm}
+    \item Zayd Loutou
+    \vspace{0.5cm}
+    \item Adam Bouchal
+\end{itemize}
+
+\end{flushleft}
+
+\vfill % remplit l'espace vertical restant
+
+{\large Année universitaire : 2026--2027}
+
+\end{center}
+
+\end{titlepage}
+
+% remerciements
+% Remerciements
+\chapter*{Remerciements}
+
+ \addcontentsline{toc}{chapter}{Remerciements} % Ajoute les remerciements à la table des matières
+{\Large 
+Nous tenons tout d'abord à exprimer notre profonde
+gratitude à toutes les personnes qui ont contribué,
+de près ou de loin, à la réalisation de ce projet.
+\vspace{1cm}
+
+Nous adressons nos sincères remerciements à
+l'ensemble du corps professoral de l'École Nationale
+des Technologies Avancées de Laâyoune, et en
+particulier à notre enseignant du module Python,
+pour la qualité de la formation, sa disponibilité
+et ses précieux conseils.
+\vspace{1cm}
+
+Nous remercions également nos camarades de classe
+pour les échanges et l'entraide pendant les séances
+de travaux pratiques.
+\vspace{1cm}
+
+
+Enfin, nous remercions nos familles pour leur
+soutien et leurs encouragements durant la
+réalisation de ce travail. }
+
+\vspace{1cm}
+
+\begin{flushright}
+\textbf{Les étudiants du groupe 08}
+\end{flushright}
+
+
+% Résumé
+\chapter*{Résumé}
+
+\addcontentsline{toc}{chapter}{Résumé}
+{\large
+Ce rapport présente le projet n°8 réalisé dans le cadre
+du module M113 : Algorithmique et Programmation en
+langage Python, à l'École Nationale des Technologies
+Avancées de Laâyoune.
+\vspace{1 cm}
+
+Le projet consiste à développer une application de
+gestion des commandes d'un restaurant. L'application
+permet d'enregistrer, de supprimer, de rechercher et de
+modifier des commandes, et d'afficher des statistiques
+comme la commande la plus chère ou le plat le plus demandé.
+\vspace{1 cm}
+
+Le programme est découpé en quatre modules
+(\texttt{main.py}, \texttt{data.py}, \texttt{management.py}
+et \texttt{display.py}). Les commandes sont stockées dans une
+liste de dictionnaires et enregistrées dans un fichier texte.
+\vspace{1 cm}
+
+Ce projet nous a permis de mettre en pratique les listes,
+les dictionnaires, les fonctions, les boucles, les
+conditions, les fichiers et la programmation modulaire. }
+
+\vspace{0.8cm}
+
+\noindent\textbf{Mots-clés :} % noindent empêche l'indentation du paragraphe
+Python, Programmation modulaire, Listes, Dictionnaires,
+Fonctions, Fichiers, match-case.
+
+
+% Sommaire
+\tableofcontents
+\newpage
+
+% Introduction
+\chapter{Introduction générale}
+
+\section{Contexte général}
+
+Aujourd'hui, la plupart des restaurants utilisent
+l'informatique pour suivre leurs commandes. Quand il y a
+beaucoup de clients, il devient difficile de tout noter sur
+papier : on peut oublier une commande, se tromper dans le
+montant ou ne pas savoir quels plats se vendent le mieux.
+
+Une petite application informatique permet de régler ces
+problèmes : elle garde toutes les commandes, calcule les
+montants et donne des statistiques simples.
+
+\section{Présentation du projet}
+
+Ce projet s'inscrit dans le cadre du module
+M113 : Algorithmique et Programmation en langage
+Python. Notre groupe (groupe 08) a reçu le sujet
+\textbf{Restaurant Order Management System}.
+
+Le restaurant souhaite gérer les commandes, suivre leur
+montant et connaître les plats les plus demandés. Chaque
+commande contient un numéro, le nom du client, le plat,
+le nombre de portions, le prix unitaire et un statut
+(en préparation, prête ou servie).
+
+\section{Objectifs du projet}
+
+Les principaux objectifs sont :
+
+\begin{itemize}
+    \item Organiser un programme en plusieurs modules.
+    \item Représenter les données avec une liste de dictionnaires.
+    \item Écrire des fonctions d'ajout, de suppression et de modification.
+    \item Contrôler les saisies (identifiant unique, quantité positive, statut autorisé).
+    \item Calculer des statistiques simples.
+    \item Lire et enregistrer les données dans un fichier texte.
+    \item Utiliser un menu avec une boucle \texttt{while} et \texttt{match-case}.
+\end{itemize}
+
+\section{Organisation du rapport}
+
+Le premier chapitre présente le contexte et le sujet.
+Le deuxième chapitre explique l'analyse et la conception :
+la structure des données et le découpage en modules.
+
+Le troisième chapitre décrit la réalisation, module par
+module, avec le code source. Le quatrième chapitre présente
+les tests réalisés et les résultats obtenus.
+
+Enfin, une conclusion générale présente les compétences
+acquises, les limites du programme et les améliorations possibles.
+
+
+% Analyse et conception
+\chapter{Analyse et conception}
+
+\section{Structure d'une commande}
+
+Chaque commande est représentée par un dictionnaire Python.
+Le tableau suivant présente les champs utilisés :
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|l|l|p{6.5cm}|}
+\hline
+\textbf{Champ} & \textbf{Type} & \textbf{Description} \\
+\hline
+order\_id      & int   & Numéro de commande (unique) \\
+\hline
+customer\_name & str   & Nom du client \\
+\hline
+dish           & str   & Plat commandé \\
+\hline
+quantity       & int   & Nombre de portions (> 0) \\
+\hline
+unit\_price    & float & Prix unitaire en DH \\
+\hline
+status         & str   & en préparation, prête ou servie \\
+\hline
+\end{tabular}
+\caption{Champs d'une commande}
+\end{table}
+
+Toutes les commandes sont rangées dans une liste appelée
+\texttt{orders}. On a donc une \textbf{liste de dictionnaires}.
+Ce choix est pratique : on accède à un champ par son nom
+(par exemple \texttt{order["dish"]}) et on parcourt toutes les
+commandes avec une simple boucle \texttt{for}.
+
+\section{Découpage en modules}
+
+Comme demandé dans le sujet, le projet est organisé en
+quatre fichiers :
+
+\begin{verbatim}
+Projet8/
+   |-- main.py
+   |-- data.py
+   |-- management.py
+   |-- display.py
+   |-- Restaurant.txt
+\end{verbatim}
+
+\begin{itemize}
+    \item \textbf{data.py} : liste des commandes, lecture et écriture du fichier.
+    \item \textbf{management.py} : ajout, suppression et modification du statut.
+    \item \textbf{display.py} : recherche, affichage et statistiques.
+    \item \textbf{main.py} : menu principal et saisie des choix.
+\end{itemize}
+
+Le fichier \texttt{main.py} importe les fonctions des autres
+modules. Il lit les saisies, puis appelle la bonne fonction
+selon le choix de l'utilisateur.
+
+\section{Le fichier Restaurant.txt}
+
+Les commandes sont enregistrées dans un fichier texte. Chaque
+ligne correspond à une commande, et les six informations sont
+séparées par des virgules :
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{images/C_fichier.png}
+    \caption{Contenu du fichier Restaurant.txt au départ}
+    \label{fig:fichier}
+\end{figure}
+
+Le fichier est lu au lancement du programme et réécrit quand
+l'utilisateur choisit 0 (Exit).
+
+\section{Règles de validation}
+
+Le programme effectue les vérifications suivantes :
+
+\begin{itemize}
+    \item à l'ajout, le numéro de commande doit être unique ;
+    \item à l'ajout, la quantité doit être un entier strictement positif ;
+    \item à la modification, le statut doit être l'une des trois valeurs autorisées ;
+    \item pour rechercher, supprimer ou modifier, la commande doit exister.
+\end{itemize}
+
+
+% Réalisation (les 4 modules)
+\chapter{Réalisation du projet}
+
+\section{Introduction}
+
+Dans ce chapitre, nous présentons le code de chaque module,
+dans l'ordre où nous l'avons écrit : d'abord les données,
+ensuite les fonctions de gestion, puis les fonctions
+d'affichage, et enfin le menu principal.
+
+% =====================================
+% DATA.PY
+% =====================================
+
+\section{Module data.py}
+
+Ce module lit et enregistre les commandes.
+
+\textbf{Lecture du fichier :} au lancement, le fichier
+\texttt{Restaurant.txt} est ouvert en lecture, son contenu est
+lu avec \texttt{read()}, puis il est découpé en lignes avec
+\texttt{split()}. Chaque ligne non vide est
+découpée à chaque virgule pour obtenir les six informations.
+On convertit les nombres avec \texttt{int()} et
+\texttt{float()}, on construit le dictionnaire
+\texttt{order} et on l'ajoute à la liste \texttt{orders}.
+
+\textbf{Sauvegarde :} la fonction \texttt{save\_orders()} fait
+l'opération inverse. Elle ouvre le fichier en écriture et écrit
+une ligne par commande, avec des virgules entre les
+informations. Les nombres sont convertis en texte avec
+\texttt{str()}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.66\textwidth]{images/data.png}
+    \caption{Module data.py}
+    \label{fig:data}
+\end{figure}
+
+% =====================================
+% MANAGEMENT.PY
+% =====================================
+
+\section{Module management.py}
+
+Ce module importe la liste \texttt{orders} et contient les
+trois fonctions qui la modifient :
+
+\begin{itemize}
+    \item \texttt{add\_order(order)} parcourt la liste pour vérifier que le numéro n'existe pas déjà. Elle vérifie ensuite que la quantité est un entier strictement positif, puis ajoute la commande avec \texttt{append()}.
+    \item \texttt{delete\_order(order\_id)} cherche la commande et la supprime avec \texttt{remove()}.
+    \item \texttt{update\_order\_status(order\_id, status)} cherche la commande et change son statut, seulement si la nouvelle valeur est « en préparation », « prête » ou « servie ».
+\end{itemize}
+
+Dès que le travail est fini ou qu'une erreur est trouvée,
+\texttt{return} arrête la fonction. Si la boucle se termine
+sans trouver la commande, on affiche \texttt{Order not found}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{images/management.png}
+    \caption{Module management.py}
+    \label{fig:management}
+\end{figure}
+
+% =====================================
+% DISPLAY.PY
+% =====================================
+
+\section{Module display.py}
+
+\subsection{Recherche et commande au montant maximal}
+
+\texttt{search\_order()} parcourt la liste et affiche les
+champs de la commande qui a le numéro demandé.
+
+Pour \texttt{display\_largest\_order()}, on utilise
+l'algorithme classique du maximum : on suppose que la
+première commande est la plus grande, puis on la compare
+avec toutes les autres. Le montant d'une commande est égal à
+la quantité multipliée par le prix unitaire.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{images/display_1.png}
+    \caption{Fonctions search\_order() et display\_largest\_order()}
+    \label{fig:dis1}
+\end{figure}
+
+\subsection{Affichage de la liste et plat le plus demandé}
+
+\texttt{display\_orders()} affiche toutes les commandes,
+séparées par une ligne de tirets.
+
+\texttt{display\_top\_dish()} utilise un dictionnaire comme
+compteur : la clé est le nom du plat et la valeur est le
+total des portions commandées. On cherche ensuite la plus
+grande quantité, puis on affiche le plat correspondant. En cas
+d'égalité, tous les plats concernés sont affichés.
+
+Ces deux fonctions, comme \texttt{display\_largest\_order()},
+vérifient d'abord si la liste est vide.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/display_2.png}
+    \caption{Fonctions display\_orders() et display\_top\_dish()}
+    \label{fig:dis2}
+\end{figure}
+
+% =====================================
+% MAIN.PY
+% =====================================
+
+\section{Module main.py}
+
+\subsection{Imports, menu et ajout d'une commande}
+
+Le module principal importe les fonctions des autres modules.
+\texttt{display\_menu()} affiche les choix possibles.
+
+Dans \texttt{main()}, le menu est affiché dans une boucle
+\texttt{while True}. Le choix de l'utilisateur est traité avec
+\texttt{match-case}. Pour le choix 1, on lit les six champs avec
+\texttt{input()}, on convertit les nombres avec \texttt{int()} et
+\texttt{float()}, puis on construit le dictionnaire
+\texttt{order} et on le donne à \texttt{add\_order()}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{images/main_1.png}
+    \caption{Imports, display\_menu() et début de main()}
+    \label{fig:main1}
+\end{figure}
+
+\subsection{Les autres choix du menu}
+
+Chaque cas appelle la fonction correspondante. Le cas
+\texttt{"0"} enregistre les commandes avec
+\texttt{save\_orders()}, affiche un message et quitte la boucle
+avec \texttt{break}. Le cas \texttt{\_} traite tous les choix qui
+n'existent pas.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{images/main_2.png}
+    \caption{Suite de main() et lancement du programme}
+    \label{fig:main2}
+\end{figure}
+
+
+% Tests et résultats
+\chapter{Tests et résultats}
+
+\section{Présentation}
+
+Pour vérifier le bon fonctionnement de l'application, nous
+avons testé chaque choix du menu. Les données de départ sont
+les trois commandes du fichier (figure \ref{fig:fichier}).
+
+% =====================================
+\section{Lancement et affichage des commandes}
+
+Au démarrage, le programme lit le fichier puis affiche le menu. Le choix 5
+affiche toutes les commandes.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/T_menu_liste.png}
+    \caption{Menu principal et affichage de toutes les commandes}
+    \label{fig:t_liste}
+\end{figure}
+
+% =====================================
+\section{Ajout d'une commande}
+
+\textbf{Ajout valide :}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{images/T_ajout_ok.png}
+    \caption{Ajout de la commande 4}
+    \label{fig:t_ajout_ok}
+\end{figure}
+
+\textbf{Numéro déjà utilisé et quantité négative :} le numéro 1
+existe déjà, donc l'ajout est refusé. Pour la commande 5, la
+quantité $-3$ est refusée.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{images/T_ajout_err.png}
+    \caption{Refus d'un doublon et d'une quantité négative}
+    \label{fig:t_ajout_err}
+\end{figure}
+
+% =====================================
+\section{Recherche d'une commande}
+
+On recherche la commande 4 que l'on vient d'ajouter, puis un
+numéro qui n'existe pas (99).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{images/T_recherche.png}
+    \caption{Recherche d'une commande existante et inexistante}
+    \label{fig:t_recherche}
+\end{figure}
+
+% =====================================
+\section{Statistiques}
+
+La commande au montant le plus élevé est celle d'Ali
+($4 \times 50 = 200$ DH). Le plat le plus demandé est la
+pizza avec $2 + 4 = 6$ portions.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{images/T_stats.png}
+    \caption{Commande au montant maximal et plat le plus demandé}
+    \label{fig:t_stats}
+\end{figure}
+
+% =====================================
+\section{Modification du statut}
+
+On teste une valeur valide (prête), une valeur non autorisée
+(livrée), puis un numéro qui n'existe pas (99).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{images/T_statut.png}
+    \caption{Modification du statut d'une commande}
+    \label{fig:t_statut}
+\end{figure}
+
+% =====================================
+\section{Suppression et choix invalides}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{images/T_suppr.png}
+    \caption{Suppression d'une commande existante puis inexistante}
+    \label{fig:t_suppr}
+\end{figure}
+
+Ensuite, on tape « abc » puis 8 dans le menu : ces choix
+n'existent pas, donc le programme affiche un message et
+revient au menu. Enfin, le choix 0 enregistre les commandes et
+quitte le programme.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{images/T_saisie.png}
+    \caption{Choix invalides et sortie du programme}
+    \label{fig:t_saisie}
+\end{figure}
+
+% =====================================
+\section{Sauvegarde dans le fichier}
+
+On ajoute la commande 4, puis on quitte avec 0. On relance
+ensuite le programme et on recherche cette commande : elle a
+bien été conservée.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{images/T_sauvegarde.png}
+    \caption{Commande retrouvée après un nouveau lancement}
+    \label{fig:t_sauvegarde}
+\end{figure}
+
+% =====================================
+\section{Test avec une liste vide}
+
+Pour ce test, nous avons supprimé les trois commandes, puis
+essayé les choix 5, 4 et 7.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{images/T_vide.png}
+    \caption{Comportement avec une liste vide}
+    \label{fig:t_vide}
+\end{figure}
+
+% =====================================
+\section{Bilan des tests}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{4cm}|p{6cm}|c|}
+\hline
+\textbf{Test} & \textbf{Résultat attendu} & \textbf{Validé} \\
+\hline
+Ajout valide & La commande est ajoutée & Oui \\
+\hline
+Numéro déjà utilisé & Ajout refusé & Oui \\
+\hline
+Quantité négative & Ajout refusé & Oui \\
+\hline
+Recherche & Commande affichée / message d'erreur & Oui \\
+\hline
+Modification du statut & Valeur valide acceptée, invalide refusée & Oui \\
+\hline
+Suppression & Commande supprimée / message d'erreur & Oui \\
+\hline
+Choix invalide & Message et retour au menu & Oui \\
+\hline
+Statistiques & Commande d'Ali et pizza & Oui \\
+\hline
+Sauvegarde & Commande retrouvée après relance & Oui \\
+\hline
+Liste vide & Message \texttt{No orders available} & Oui \\
+\hline
+\end{tabular}
+\caption{Récapitulatif des tests}
+\end{table}
+
+
+% Conclusion générale
+\chapter*{Conclusion générale}
+\addcontentsline{toc}{chapter}{Conclusion générale}
+
+Ce rapport a présenté le projet n°8 réalisé dans le cadre du module M113 : Algorithmique et Programmation en langage Python, dispensé à l'École Nationale des Technologies Avancées de Laâyoune.
+
+Nous avons développé une application de gestion des commandes d'un restaurant. Elle permet d'enregistrer, de rechercher, de supprimer et de modifier des commandes, et d'afficher la commande la plus chère ainsi que le plat le plus demandé. Les commandes sont enregistrées dans le fichier Restaurant.txt.
+
+Ce projet nous a permis de mieux comprendre l'intérêt de la programmation modulaire : chaque fichier a un rôle précis, ce qui rend le code plus clair et plus facile à corriger. Nous avons aussi utilisé concrètement les listes de dictionnaires, les fonctions, les boucles, les conditions, la lecture et l'écriture de fichiers et l'instruction match-case.
+
+L'application a encore des limites. Si on tape des lettres à la place d'un nombre, par exemple pour le numéro de commande, le programme s'arrête avec une erreur. Le prix et le statut ne sont pas vérifiés au moment de l'ajout. Le fichier Restaurant.txt doit exister au lancement, et les noms ne doivent pas contenir de virgule, car elle sépare les informations.
+
+Comme amélioration, on pourrait contrôler les saisies et la lecture du fichier avec try / except, et ajouter la recherche par nom de client.
+
+
+
+
+\end{document}
